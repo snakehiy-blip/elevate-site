@@ -1,0 +1,98 @@
+---
+import { T, path } from '../content/i18n.js';
+const { lang } = Astro.props;
+const f = T[lang].form;
+---
+<section class="sec" id="contact">
+  <div class="wrap lf">
+    <div class="lf-info">
+      <span class="label">{f.label}</span>
+      <h2 class="h2">{f.title}</h2>
+      <p>{f.text}</p>
+      <dl class="lf-contacts">
+        {f.contacts.map(([k, v]) => (
+          <div><dt>{k}</dt><dd>{v.includes('@') ? <a href={'mailto:' + v}>{v}</a> : v.startsWith('+') ? <a href={'tel:' + v.replace(/\s/g, '')}>{v}</a> : v}</dd></div>
+        ))}
+      </dl>
+    </div>
+
+    <form class="lf-form" id="lead" novalidate data-lang={lang} data-sending={f.sending} data-ok={f.ok} data-err={f.err}>
+      <div class="row2">
+        <label class="fld"><span>{f.name}</span><input name="name" required minlength="2" autocomplete="name" placeholder={f.namePh} /></label>
+        <label class="fld"><span>{f.phone}</span><input name="phone" required type="tel" autocomplete="tel" inputmode="tel" placeholder={f.phonePh} /></label>
+      </div>
+      <label class="fld"><span>{f.service}</span>
+        <select name="service"><option value="">{f.servicePh}</option>{f.serviceOptions.map((o) => <option>{o}</option>)}</select>
+      </label>
+      <fieldset class="chans"><legend>{f.channel}</legend>
+        {f.channels.map((c, i) => <label class="chan"><input type="radio" name="channel" value={c} checked={i === 0} /><span>{c}</span></label>)}
+      </fieldset>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <label class="consent"><input type="checkbox" name="consent" required checked /><span>{f.consent} <a href={path(lang, 'privacy')}>{f.privacy}</a></span></label>
+      <button class="btn" type="submit">{f.submit}</button>
+      <p class="lf-msg" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+
+<style>
+  .lf { display: grid; grid-template-columns: 1fr 640px; gap: clamp(32px, 6vw, 112px); }
+  .lf-info { display: flex; flex-direction: column; gap: 24px; }
+  .lf-info p { max-width: 440px; }
+  .lf-contacts { margin: 32px 0 0; }
+  .lf-contacts div { display: grid; grid-template-columns: 160px 1fr; padding: 18px 0; border-top: 1px solid var(--ink); align-items: center; }
+  .lf-contacts dt { font: 700 12px/1 var(--f-body); opacity: .6; letter-spacing: .04em; }
+  .lf-contacts dd { margin: 0; font: 500 18px/1.3 var(--f-body); }
+  .lf-contacts a { text-decoration: none; }
+  .lf-form { display: flex; flex-direction: column; gap: 24px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .fld { display: flex; flex-direction: column; gap: 8px; }
+  .fld > span, .chans legend { font: 700 12px/1.2 var(--f-body); letter-spacing: .04em; text-transform: uppercase; }
+  .fld input, .fld select { height: 56px; padding: 0 18px; border: 1px solid var(--ink); background: rgba(255,255,255,.55); font: 400 16px var(--f-body); color: var(--ink); border-radius: 0; appearance: none; }
+  .fld select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' stroke='%23151716' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 18px center; }
+  .fld input:focus, .fld select:focus { outline: none; border-color: var(--violet); box-shadow: 0 0 0 3px rgba(143,115,255,.25); }
+  .fld input[aria-invalid='true'] { border-color: #d33; }
+  .chans { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chans legend { margin-bottom: 10px; }
+  .chan input { position: absolute; opacity: 0; }
+  .chan span { display: inline-block; padding: 12px 18px; border: 1px solid rgba(21,23,22,.35); border-radius: 100px; font: 500 14px/1 var(--f-body); cursor: pointer; }
+  .chan input:checked + span { background: var(--lime); border-color: var(--ink); }
+  .chan input:focus-visible + span { outline: 3px solid var(--violet); }
+  .hp { position: absolute; left: -9999px; }
+  .consent { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; opacity: .8; }
+  .consent input { width: 20px; height: 20px; accent-color: var(--ink); flex: none; margin: 0; }
+  .lf-form .btn { align-self: flex-start; }
+  .lf-msg { font-weight: 500; min-height: 1.5em; }
+  .lf-msg.ok { color: #2b7a0b; } .lf-msg.err { color: #c62828; }
+  @media (max-width: 1100px) { .lf { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) { .row2 { grid-template-columns: 1fr; } .lf-form .btn { align-self: stretch; } .lf-contacts div { grid-template-columns: 96px 1fr; } .lf-contacts div:last-child { display: none; } }
+</style>
+
+<script>
+  const form = document.getElementById('lead');
+  const msg = form?.querySelector('.lf-msg');
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    const data = Object.fromEntries(fd.entries());
+    data.consent = fd.get('consent') === 'on';
+    data.lang = form.dataset.lang; data.page = location.pathname;
+    let bad = false;
+    for (const n of ['name', 'phone']) {
+      const el = form.elements[n];
+      const ok = n === 'phone' ? String(data.phone).replace(/\D/g, '').length >= 6 : String(data.name).trim().length >= 2;
+      el.setAttribute('aria-invalid', ok ? 'false' : 'true'); if (!ok) bad = true;
+    }
+    if (bad || !data.consent) return;
+    const btn = form.querySelector('button[type=submit]'); const label = btn.textContent;
+    btn.disabled = true; btn.textContent = form.dataset.sending; msg.className = 'lf-msg'; msg.textContent = '';
+    try {
+      const r = await fetch('/api/lead', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) throw new Error(j.error || r.status);
+      form.reset(); msg.classList.add('ok'); msg.textContent = form.dataset.ok;
+      window.gtag?.('event', 'generate_lead');
+    } catch { msg.classList.add('err'); msg.textContent = form.dataset.err; }
+    finally { btn.disabled = false; btn.textContent = label; }
+  });
+</script>

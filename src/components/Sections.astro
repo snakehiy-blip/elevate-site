@@ -1,0 +1,296 @@
+---
+import { T, path } from '../content/i18n.js';
+import { INDUSTRY_ICONS, CAMERA, LOGO_PATH } from '../lib/icons.js';
+import LeadForm from './LeadForm.astro';
+const { lang, cases, posts } = Astro.props;
+const t = T[lang];
+const home = path(lang);
+const brandsText = ['BOOM!', null, null, 'TRIS AUTO', null, 'CASA MARE'];
+const brandImgs = [null, '/logos/zbor.png', '/logos/sportlandia.png', null, '/logos/aviatur.png', null];
+const brandNames = ['BOOM!', 'ZBOR.MD', 'Sportlandia', 'TRIS AUTO', 'Aviatur', 'CASA MARE'];
+---
+<!-- CIFRE -->
+<section class="stats" aria-label="ELEVATE">
+  <div class="wrap stats-in">
+    {t.stats.map(([n, l]) => <div class="stat reveal"><strong>{n}</strong><span>{l}</span></div>)}
+  </div>
+</section>
+
+<!-- SERVICII -->
+<section class="sec dark" id="servicii">
+  <span class="watermark" style="right:-40px;bottom:-30px;">ELEVATE</span>
+  <div class="wrap">
+    <div class="intro"><div><span class="label">{t.services.label}</span><h2 class="h2">{t.services.title}</h2></div><p class="muted">{t.services.text}</p></div>
+    <div class="svc-grid">
+      {t.services.items.map(([n, title, d]) => (
+        <article class="svc reveal">
+          <span class="label">{n}</span>
+          <h3>{title}</h3>
+          <p class="muted">{d}</p>
+          <a href={home + '#contact'} class="svc-more">{t.services.more}</a>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- BRANDURI -->
+<section class="sec brands">
+  <div class="wrap">
+    <span class="label">{t.brands.label}</span>
+    <h2 class="brands-h">{t.brands.title}</h2>
+    <p class="muted">{t.brands.text}</p>
+  </div>
+  <div class="marquee" aria-label={brandNames.join(', ')}>
+    <div class="track">
+      {[0, 1].map((k) => brandNames.map((name, i) => (
+        <div class="brand" aria-hidden={k === 1 ? 'true' : undefined}>
+          {brandImgs[i] ? <img src={brandImgs[i]} alt={k === 0 ? name : ''} loading="lazy" /> : <span>{brandsText[i]}</span>}
+        </div>
+      )))}
+    </div>
+  </div>
+</section>
+
+<!-- PROIECTE -->
+<section class="sec" id="proiecte">
+  <div class="wrap">
+    <div class="intro"><div><span class="label">{t.work.label}</span><h2 class="h2">{t.work.title}</h2></div><p class="muted">{t.work.text}</p></div>
+    <div class="cases">
+      {cases.map((c) => (
+        <article class="case reveal">
+          <div class="case-img">
+            {c.image && <img src={c.image} alt="" loading="lazy" />}
+            {c.metric && <div class="metric"><strong>{c.metric}</strong><span>{c.metricLabel}</span></div>}
+          </div>
+          <span class="label">{c.category}</span>
+          <h3>{c.title}</h3>
+          <p class="case-res">{c.result}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- INDUSTRII -->
+<section class="sec dark">
+  <span class="watermark" style="left:-40px;bottom:-30px;">ELEVATE</span>
+  <div class="wrap">
+    <div class="intro"><div><span class="label">{t.industries.label}</span><h2 class="h2">{t.industries.title}</h2></div><p class="muted">{t.industries.text}</p></div>
+    <ul class="ind">
+      {t.industries.items.map((name, i) => (
+        <li class="reveal"><span class="ind-ic" set:html={INDUSTRY_ICONS[i]} /><span class="ind-n">{String(i + 1).padStart(2, '0')}</span><strong>{name}</strong></li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<!-- PACHETE -->
+<section class="sec" id="pachete">
+  <div class="wrap">
+    <div class="intro"><div><span class="label">{t.pricing.label}</span><h2 class="h2">{t.pricing.title}</h2></div><p class="muted">{t.pricing.text}</p></div>
+    <div class="plans">
+      {t.pricing.plans.map((p) => (
+        <article class={'plan reveal' + (p.featured ? ' plan-f' : '')}>
+          <span class="label">{p.name}</span>
+          <div class="plan-price">{p.price}</div>
+          <span class="plan-per">{t.pricing.month}</span>
+          <p>{p.desc}</p>
+          <ul>{p.features.map((f) => <li>{f}</li>)}</ul>
+          <p class="plan-note">{p.note}</p>
+          <a class="btn" href={home + '#contact'}>{t.pricing.choose}</a>
+        </article>
+      ))}
+    </div>
+    <div class="extras">
+      <div class="extra dark">
+        <span class="label">{t.pricing.ads.label}</span>
+        <h3>{t.pricing.ads.title}</h3>
+        <div class="extra-price">{t.pricing.ads.price}</div>
+        <p class="muted small">{t.pricing.ads.note}</p>
+        <div class="extra-row"><h4>{t.pricing.ads.meta}</h4><strong class="extra-price">{t.pricing.ads.metaPrice}</strong></div>
+      </div>
+      <div class="extra extra-l">
+        <span class="label">{t.pricing.prod.label}</span>
+        <h3>{t.pricing.prod.title}</h3>
+        {t.pricing.prod.rows.map(([a, b, c]) => <div class="rate"><div><span>{a}</span>{b && <small>{b}</small>}</div><strong>{c}</strong></div>)}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCES -->
+<section class="sec dark">
+  <span class="watermark" style="left:-40px;bottom:-30px;">ELEVATE</span>
+  <div class="wrap">
+    <span class="label" style="display:block;margin-bottom:24px">{t.process.label}</span>
+    <h2 class="h2" style="margin-bottom:56px">{t.process.title}</h2>
+    <ol class="steps">
+      {t.process.steps.map(([n, h, d]) => <li class="reveal"><span class="label">{n}</span><h3>{h}</h3><p class="muted">{d}</p></li>)}
+    </ol>
+  </div>
+</section>
+
+<!-- ECHIPA -->
+<section class="sec">
+  <div class="wrap team">
+    <div class="team-ph" aria-label={t.team.photo}><span set:html={CAMERA} /><span class="label">{t.team.photo}</span></div>
+    <div class="team-txt">
+      <span class="label">{t.team.label}</span>
+      <h2 class="h2">{t.team.title}</h2>
+      <p>{t.team.text}</p>
+      <ul class="roles">{t.team.roles.map((r) => <li>{r}</li>)}</ul>
+    </div>
+  </div>
+</section>
+
+<!-- CITAT -->
+<section class="sec quote">
+  <div class="wrap">
+    <span class="label">{t.quote.label}</span>
+    <blockquote>{t.quote.text}</blockquote>
+    <span class="label">{t.quote.by}</span>
+  </div>
+</section>
+
+<!-- INSIGHTS -->
+<section class="sec insights" id="insights">
+  <div class="wrap">
+    <div class="ins-head">
+      <div><span class="label">{t.blog.label}</span><h2 class="h2">{t.blog.title}</h2></div>
+      <a class="btn btn-ghost" href={path(lang, 'insights')}>{t.blog.all}</a>
+    </div>
+    <div class="posts">
+      {posts.slice(0, 3).map((p) => (
+        <a class="post reveal" href={path(lang, `insights/${p.slug}`)}>
+          <div class="post-img">{p.image && <img src={p.image} alt="" loading="lazy" />}</div>
+          <div class="post-meta"><span class="tag">{p.tag}</span><span>{p.minutes} {t.blog.min}</span></div>
+          <h3>{p.title}</h3>
+          <p class="muted">{p.excerpt}</p>
+          <span class="post-more">{t.blog.read}</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="sec lime cta">
+  <span class="watermark" style="right:-40px;bottom:-40px;opacity:.07">ELEVATE</span>
+  <div class="wrap">
+    <span class="label">{t.cta.label}</span>
+    <h2 class="cta-h">{t.cta.title}</h2>
+    <div class="cta-row"><p>{t.cta.text}</p><a class="btn" href="#contact">{t.cta.button}</a></div>
+  </div>
+</section>
+
+<LeadForm lang={lang} />
+
+<style>
+  .stats { background: var(--paper); border-bottom: 1px solid var(--line); }
+  .stats-in { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .stat { display: flex; flex-direction: column; gap: 6px; padding: 44px 32px; border-left: 1px solid var(--line); }
+  .stat:first-child { border-left: 0; padding-left: 0; }
+  .stat strong { font: 700 clamp(40px, 5vw, 64px)/1 var(--f-head); letter-spacing: -0.04em; }
+  .stat span { font-size: 15px; opacity: .65; font-weight: 500; }
+  @media (max-width: 760px) { .stats-in { grid-template-columns: 1fr 1fr; } .stat { padding: 24px 0 24px 16px; } .stat:nth-child(odd) { border-left: 0; padding-left: 0; } .stat:nth-child(n+3) { border-top: 1px solid var(--line); } }
+
+  .svc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .svc { border: 1px solid var(--line-l); padding: 28px 24px; display: flex; flex-direction: column; gap: 16px; min-height: 280px; transition: border-color .2s, transform .2s; }
+  .svc:hover { border-color: var(--lime); transform: translateY(-4px); }
+  .svc h3 { font-size: 22px; }
+  .svc p { font-size: 15px; flex: 1; }
+  .svc-more { color: var(--lime); font: 700 14px/1 var(--f-body); text-decoration: none; }
+  @media (max-width: 1100px) { .svc-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) { .svc-grid { grid-template-columns: 1fr; } .svc { min-height: 0; } .svc p { display: none; } }
+
+  .brands .label { display: block; margin-bottom: 24px; }
+  .brands-h { font-size: clamp(28px, 4vw, 52px); line-height: 1; letter-spacing: -0.03em; margin-bottom: 20px; }
+  .marquee { overflow: hidden; margin-top: 48px; border-block: 1px solid var(--line); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+  .track { display: flex; width: max-content; animation: scroll 30s linear infinite; }
+  .marquee:hover .track { animation-play-state: paused; }
+  .brand { width: 220px; height: 130px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .brand img { max-width: 150px; max-height: 60px; width: auto; }
+  .brand span { font: 700 24px/1 var(--f-head); letter-spacing: -0.02em; }
+  @keyframes scroll { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .track { animation: none; } }
+
+  .cases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .case-img { position: relative; aspect-ratio: 416 / 390; overflow: hidden; margin-bottom: 14px; background: #ddd; }
+  .case-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+  .case:hover .case-img img { transform: scale(1.04); }
+  .metric { position: absolute; left: 20px; bottom: 20px; background: var(--lime); padding: 14px 18px; display: flex; flex-direction: column; gap: 2px; }
+  .metric strong { font: 700 40px/1 var(--f-head); letter-spacing: -0.03em; }
+  .metric span { font: 700 12px/1.2 var(--f-body); }
+  .case h3 { font-size: clamp(22px, 2.2vw, 30px); line-height: 1.2; margin: 14px 0 8px; }
+  .case-res { font: 500 15px/1.4 var(--f-body); opacity: .7; }
+  @media (max-width: 900px) { .cases { grid-template-columns: 1fr; } }
+
+  .ind { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+  .ind li { border: 1px solid var(--line-l); border-radius: 16px; background: rgba(255,255,255,.04); padding: 24px; display: grid; grid-template-columns: 1fr auto; gap: 28px 8px; }
+  .ind-ic { width: 40px; color: var(--lime); }
+  .ind-ic :global(svg) { width: 100%; height: auto; display: block; }
+  .ind-n { font: 700 12px/1 var(--f-body); opacity: .5; }
+  .ind strong { grid-column: 1 / -1; font: 700 22px/1.1 var(--f-head); }
+  @media (max-width: 1100px) { .ind { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 640px) { .ind { grid-template-columns: 1fr 1fr; gap: 10px; } .ind li { grid-template-columns: auto 1fr; align-items: center; gap: 10px; padding: 14px; border-radius: 12px; } .ind-ic { width: 24px; } .ind-n { display: none; } .ind strong { grid-column: auto; font-size: 16px; } }
+
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; align-items: stretch; }
+  .plan { border: 1px solid var(--ink); padding: 32px; display: flex; flex-direction: column; gap: 10px; background: #fff8; }
+  .plan-f { background: var(--lime); }
+  .plan-price { font: 700 clamp(34px, 3vw, 44px)/1 var(--f-head); letter-spacing: -0.03em; margin-top: 18px; }
+  .plan-per { font-size: 14px; opacity: .7; margin-bottom: 10px; }
+  .plan ul { margin: 16px 0; padding: 16px 0 0; border-top: 1px solid var(--line); list-style: none; font-size: 15px; display: grid; gap: 6px; flex: 1; align-content: start; }
+  .plan li::before { content: '• '; }
+  .plan-note { font: 700 13px/1.3 var(--f-body); margin-bottom: 14px; }
+  @media (max-width: 960px) { .plans { grid-template-columns: 1fr; } }
+  .extras { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 56px; }
+  .extra { padding: 36px; display: flex; flex-direction: column; gap: 12px; }
+  .extra h3 { font-size: 26px; margin-top: 10px; }
+  .extra-price { font: 700 24px/1.2 var(--f-head); color: var(--lime); white-space: nowrap; }
+  .extra-row { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-top: auto; padding-top: 24px; border-top: 1px solid var(--line-l); }
+  .extra-row h4 { font-size: 18px; line-height: 1.3; }
+  .extra-l { border: 1px solid rgba(21,23,22,.4); }
+  .rate { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 16px 0; border-top: 1px solid var(--line); }
+  .rate div { display: flex; flex-direction: column; }
+  .rate small { font-size: 13px; opacity: .6; }
+  .rate strong { font-family: var(--f-head); white-space: nowrap; }
+  .small { font-size: 14px; }
+  @media (max-width: 860px) { .extras { grid-template-columns: 1fr; } .extra { padding: 24px; } }
+
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
+  .steps li { border-top: 1px solid var(--line-l); padding-top: 24px; display: flex; flex-direction: column; gap: 14px; }
+  .steps h3 { font-size: 24px; }
+  .steps p { font-size: 16px; }
+  @media (max-width: 960px) { .steps { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .steps { grid-template-columns: 1fr; gap: 20px; } .steps p { display: none; } }
+
+  .team { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
+  .team-ph { aspect-ratio: 720 / 448; border: 2px dashed rgba(21,23,22,.35); border-radius: 20px; background: rgba(21,23,22,.05); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; opacity: .7; }
+  .team-ph > span:first-child { width: 48px; }
+  .team-txt { display: flex; flex-direction: column; gap: 20px; }
+  .roles { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .roles li { background: var(--ink); color: var(--paper); border-radius: 100px; padding: 9px 14px; font: 500 13px/1 var(--f-body); }
+  @media (max-width: 860px) { .team { grid-template-columns: 1fr; } .team-txt { order: -1; } }
+
+  .quote blockquote { margin: 28px 0; font: 500 clamp(26px, 3vw, 43px)/1.25 var(--f-head); max-width: 1100px; letter-spacing: -0.01em; }
+
+  .insights { border-top: 1px solid var(--line); }
+  .ins-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 56px; }
+  .ins-head .label { display: block; margin-bottom: 20px; }
+  .posts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .post { text-decoration: none; display: flex; flex-direction: column; gap: 14px; }
+  .post-img { aspect-ratio: 416 / 240; border-radius: 16px; overflow: hidden; background: #ddd; }
+  .post-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s; }
+  .post:hover .post-img img { transform: scale(1.05); }
+  .post-meta { display: flex; align-items: center; gap: 10px; font-size: 13px; opacity: .8; }
+  .tag { background: var(--lime); border-radius: 100px; padding: 6px 10px; font: 700 11px/1 var(--f-body); }
+  .post h3 { font-size: 24px; line-height: 1.2; }
+  .post p { font-size: 15px; }
+  .post-more { font: 700 14px/1 var(--f-body); }
+  @media (max-width: 900px) { .posts { grid-template-columns: 1fr; } .post p { display: none; } .post:nth-child(3) { display: none; } }
+
+  .cta .label { display: block; margin-bottom: 28px; }
+  .cta-h { font-size: clamp(40px, 6vw, 78px); line-height: 1.04; letter-spacing: -0.03em; white-space: pre-line; margin-bottom: 40px; }
+  .cta-row { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; font-size: 20px; }
+</style>

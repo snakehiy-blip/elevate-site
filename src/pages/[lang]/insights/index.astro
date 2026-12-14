@@ -1,0 +1,5 @@
+---
+import Blog from '../../../views/Blog.astro';
+export const getStaticPaths = () => [{ params: { lang: 'en' } }, { params: { lang: 'ru' } }];
+---
+<Blog lang={Astro.params.lang} />

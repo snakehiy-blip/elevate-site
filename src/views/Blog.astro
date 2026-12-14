@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import { T, path } from '../content/i18n.js';
+import { getPosts } from '../lib/sanity.js';
+const { lang } = Astro.props;
+const t = T[lang].blog;
+const posts = await getPosts(lang);
+---
+<Base lang={lang} title={t.pageTitle} slugPath="insights">
+  <section class="sec">
+    <div class="wrap">
+      <span class="label">{t.label}</span>
+      <h1 class="h2" style="margin:20px 0 56px">{t.title}</h1>
+      <div class="list">
+        {posts.map((p) => (
+          <a class="item" href={path(lang, `insights/${p.slug}`)}>
+            <div class="img">{p.image && <img src={p.image} alt="" loading="lazy" />}</div>
+            <div><span class="tag">{p.tag}</span> <small>{p.minutes} {t.min}</small><h2>{p.title}</h2><p class="muted">{p.excerpt}</p></div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .list { display: grid; gap: 40px; }
+  .item { display: grid; grid-template-columns: 360px 1fr; gap: 32px; text-decoration: none; align-items: center; padding-bottom: 40px; border-bottom: 1px solid var(--line); }
+  .img { aspect-ratio: 16/10; border-radius: 16px; overflow: hidden; background: #ddd; }
+  .img img { width: 100%; height: 100%; object-fit: cover; }
+  .tag { background: var(--lime); border-radius: 100px; padding: 6px 10px; font: 700 11px/1 var(--f-body); }
+  h2 { font-size: clamp(24px, 2.6vw, 34px); margin: 14px 0 10px; line-height: 1.15; }
+  @media (max-width: 760px) { .item { grid-template-columns: 1fr; gap: 16px; } }
+</style>

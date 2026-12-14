@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+const { lang } = Astro.props;
+const C = {
+  ro: { t: 'Politica de confidențialitate', p: [
+    'ELEVATE prelucrează datele trimise prin formularul de contact (nume, telefon, serviciul de interes și canalul preferat) doar pentru a răspunde cererii tale și a discuta un posibil proiect.',
+    'Datele sunt transmise echipei noastre printr-un bot Telegram privat și nu sunt vândute sau transmise terților în scop de marketing.',
+    'Cookie-urile de statistică (Google Analytics) sunt încărcate doar dacă îți dai acordul în bannerul de cookie-uri.',
+    'Poți cere oricând ștergerea sau corectarea datelor scriind la hello@elevate.md.',
+    'Acest text este un model și trebuie verificat de un jurist înainte de lansarea publică.'] },
+  en: { t: 'Privacy policy', p: [
+    'ELEVATE processes the data you send through the contact form (name, phone, service of interest and preferred channel) only to reply to your request and discuss a potential project.',
+    'The data is delivered to our team via a private Telegram bot and is never sold or shared with third parties for marketing.',
+    'Analytics cookies (Google Analytics) load only if you consent in the cookie banner.',
+    'You can ask us to delete or correct your data at any time by writing to hello@elevate.md.',
+    'This text is a template and should be reviewed by a lawyer before public launch.'] },
+  ru: { t: 'Политика конфиденциальности', p: [
+    'ELEVATE обрабатывает данные из формы (имя, телефон, интересующая услуга и удобный канал связи) только чтобы ответить на заявку и обсудить возможный проект.',
+    'Данные приходят нашей команде через закрытого Telegram-бота и не продаются и не передаются третьим лицам для маркетинга.',
+    'Cookies аналитики (Google Analytics) загружаются только после вашего согласия в баннере.',
+    'Вы можете в любой момент попросить удалить или исправить данные, написав на hello@elevate.md.',
+    'Этот текст — шаблон, перед публичным запуском его стоит проверить юристу.'] },
+}[lang];
+---
+<Base lang={lang} title={`${C.t} — ELEVATE`} slugPath="privacy">
+  <section class="sec"><div class="wrap" style="max-width:860px">
+    <h1 class="h2" style="margin-bottom:40px">{C.t}</h1>
+    <div style="display:grid;gap:18px;font-size:18px">{C.p.map((x) => <p>{x}</p>)}</div>
+  </div></section>
+</Base>

@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Sections from '../components/Sections.astro';
+import { getCases, getPosts } from '../lib/sanity.js';
+const { lang } = Astro.props;
+const [cases, posts] = await Promise.all([getCases(lang), getPosts(lang)]);
+---
+<Base lang={lang}>
+  <Hero lang={lang} />
+  <Sections lang={lang} cases={cases} posts={posts} />
+</Base>

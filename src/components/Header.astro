@@ -1,0 +1,53 @@
+---
+import { T, LANGS, path } from '../content/i18n.js';
+import { logo } from '../lib/icons.js';
+const { lang, slugPath = '', alt = null } = Astro.props;
+const t = T[lang].nav;
+const home = path(lang);
+const href = (l) => alt?.[l] ?? path(l, slugPath);
+const links = [[t.services, '#servicii'], [t.work, '#proiecte'], [t.pricing, '#pachete'], [t.blog, '#insights']];
+---
+<header class="hdr dark">
+  <div class="wrap hdr-in">
+    <a class="brand" href={home} aria-label="ELEVATE"><span set:html={logo('#f4f3ee', 40)} /><span>ELEVATE</span></a>
+    <nav class="nav" id="nav" aria-label="Main">
+      {links.map(([l, h]) => <a href={home + h}>{l}</a>)}
+      <div class="langs">
+        {LANGS.map((l) => <a href={href(l)} aria-current={l === lang ? 'true' : undefined} hreflang={l}>{l.toUpperCase()}</a>)}
+      </div>
+      <a class="btn btn-lime hdr-cta" href={home + '#contact'}>{t.cta}</a>
+    </nav>
+    <button class="burger" aria-controls="nav" aria-expanded="false" aria-label={t.menu}><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<style>
+  .hdr { position: sticky; top: 0; z-index: 50; border-bottom: 1px solid var(--line-l); }
+  .hdr-in { display: flex; align-items: center; justify-content: space-between; height: 84px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 700 26px/1 var(--f-head); letter-spacing: -0.04em; }
+  .nav { display: flex; align-items: center; gap: 36px; }
+  .nav > a:not(.btn) { text-decoration: none; font-size: 15px; opacity: .85; }
+  .nav > a:not(.btn):hover { opacity: 1; color: var(--lime); }
+  .langs { display: flex; gap: 10px; font: 700 12px/1 var(--f-body); letter-spacing: .06em; }
+  .langs a { text-decoration: none; opacity: .5; }
+  .langs a[aria-current] { opacity: 1; color: var(--lime); }
+  .hdr-cta { height: 46px; padding: 0 20px; font-size: 15px; }
+  .burger { display: none; background: none; border: 0; padding: 8px; cursor: pointer; }
+  .burger span { display: block; width: 26px; height: 2px; background: var(--paper); margin: 5px 0; transition: .2s; }
+  @media (max-width: 1000px) {
+    .hdr-in { height: 68px; }
+    .brand { font-size: 22px; }
+    .burger { display: block; }
+    .nav { position: fixed; inset: 68px 0 auto 0; background: var(--ink); flex-direction: column; align-items: stretch; gap: 0; padding: 12px var(--pad) 28px; border-bottom: 1px solid var(--line-l); transform: translateY(-120%); transition: transform .3s ease; }
+    .nav.open { transform: none; }
+    .nav > a:not(.btn) { padding: 16px 0; font: 700 24px/1 var(--f-head); border-bottom: 1px solid var(--line-l); opacity: 1; }
+    .langs { padding: 20px 0; font-size: 14px; gap: 18px; }
+    .hdr-cta { height: 52px; }
+  }
+</style>
+<script>
+  const b = document.querySelector('.burger');
+  const n = document.getElementById('nav');
+  b?.addEventListener('click', () => { const o = n.classList.toggle('open'); b.setAttribute('aria-expanded', String(o)); });
+  n?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { n.classList.remove('open'); b?.setAttribute('aria-expanded', 'false'); }));
+</script>

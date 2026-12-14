@@ -1,0 +1,103 @@
+---
+import { T, path } from '../content/i18n.js';
+import { STEP_ICONS, LOGO_PATH } from '../lib/icons.js';
+const { lang } = Astro.props;
+const t = T[lang].hero;
+const home = path(lang);
+
+// Geometria graficului de creștere (în unități viewBox)
+const W = 700, H = 760, bw = 116, gap = 22, base = H;
+const heights = [270, 350, 435, 525, 620];
+const bars = heights.map((h, i) => ({ x: i * (bw + gap), y: base - h, h }));
+const lift = 56, endD = 72;
+const pts = bars.map((b) => [b.x + bw / 2, b.y - lift]);
+const last = pts[pts.length - 1];
+const end = [last[0] + endD, last[1] - endD];
+const line = [...pts, end].map((p) => p.join(' ')).join(' L ');
+const a = 22, u = [Math.SQRT1_2, -Math.SQRT1_2];
+const arm = (ang) => { const c = Math.cos(ang), s = Math.sin(ang), dx = -u[0], dy = -u[1]; return [end[0] + a * (dx * c - dy * s), end[1] + a * (dx * s + dy * c)]; };
+const [A1, A2] = [arm(Math.PI / 4), arm(-Math.PI / 4)];
+const pct = (v, of) => (v / of) * 100 + '%';
+---
+<section class="hero dark" id="top">
+  <div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div>
+  <div class="wrap hero-in">
+    <div class="hero-txt">
+      <span class="label">{t.label}</span>
+      <h1><span>{t.titleA}</span> <span class="acc">{t.titleB}</span></h1>
+      <p class="lead">{t.text}</p>
+      <div class="hero-btns">
+        <a class="btn btn-lime" href={home + '#contact'}>{t.cta}</a>
+        <a class="hero-link" href={home + '#proiecte'}>{t.link}</a>
+      </div>
+      <ul class="hero-tags">{t.tags.map((x) => <li class="chip">{x}</li>)}</ul>
+    </div>
+
+    <div class="growth" role="img" aria-label={t.steps.join(' → ')}>
+      <svg class="bg-logo" viewBox="0 0 48 48" aria-hidden="true"><path d={LOGO_PATH} /></svg>
+      {bars.map((b, i) => (
+        <div class={'bar' + (i === bars.length - 1 ? ' bar-top' : '')} style={`left:${pct(b.x, W)};top:${pct(b.y, H)};width:${pct(bw, W)};height:${pct(b.h, H)};--d:${i * 90}ms`}>
+          <span class="bar-ic" set:html={STEP_ICONS[i]} />
+          <span class="bar-lbl">{t.steps[i]}</span>
+          <span class="bar-n">0{i + 1}</span>
+        </div>
+      ))}
+      <svg class="gline" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+        <path d={'M' + line} pathLength="1" class="gpath" />
+        <path d={`M${A1.join(' ')} L${end.join(' ')} L${A2.join(' ')}`} class="ghead" />
+        {pts.map((p) => <circle cx={p[0]} cy={p[1]} r="7" />)}
+      </svg>
+      <span class="pill">{t.pill}</span>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero { position: relative; overflow: hidden; padding: clamp(40px, 6vw, 80px) 0 clamp(48px, 6vw, 72px); }
+  .glow { position: absolute; border-radius: 50%; filter: blur(140px); pointer-events: none; }
+  .g1 { width: 760px; height: 620px; right: -120px; top: -220px; background: var(--lime); opacity: .12; }
+  .g2 { width: 820px; height: 700px; left: -300px; bottom: -280px; background: var(--violet); opacity: .45; }
+  .g3 { width: 420px; height: 420px; right: 0; bottom: -100px; background: var(--violet); opacity: .3; }
+  .hero-in { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+  .hero-txt { display: flex; flex-direction: column; gap: 28px; }
+  h1 { font-size: clamp(44px, 6vw, 84px); line-height: .96; letter-spacing: -0.03em; white-space: pre-line; }
+  h1 .acc { color: var(--lime); display: block; }
+  .lead { font-size: clamp(16px, 1.4vw, 19px); opacity: .78; max-width: 500px; }
+  .hero-btns { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+  .hero-link { font-weight: 500; }
+  .hero-tags { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; opacity: .85; }
+
+  .growth { position: relative; width: 100%; aspect-ratio: 700 / 760; }
+  .bg-logo { position: absolute; width: 85%; left: 8%; top: 6%; fill: #232524; stroke: #444745; stroke-width: .12; }
+  .bar { position: absolute; border-radius: 18px 18px 4px 4px; overflow: hidden; background: linear-gradient(180deg, #8f73ff, #33248a); border: 1px solid rgba(191, 173, 255, .35); color: var(--paper); transform-origin: bottom; animation: rise .9s cubic-bezier(.2, .8, .2, 1) both; animation-delay: var(--d); }
+  .bar-top { background: var(--lime); border-color: var(--lime); color: var(--ink); }
+  @keyframes rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  .bar-ic { position: absolute; top: 4%; left: 50%; transform: translateX(-50%); width: 57%; color: var(--lime); }
+  .bar-top .bar-ic { color: var(--ink); }
+  .bar-ic :global(svg) { width: 100%; height: auto; display: block; }
+  .bar-lbl { position: absolute; left: 12%; bottom: 14px; writing-mode: vertical-rl; transform: rotate(180deg); font: 700 clamp(13px, 2.1vw, 30px)/.9 var(--f-head); letter-spacing: -0.02em; text-transform: uppercase; white-space: nowrap; }
+  .bar-n { position: absolute; right: 12%; bottom: 14px; font: 700 12px/1 var(--f-body); color: var(--lime); }
+  .bar-top .bar-n { color: var(--ink); }
+  .gline { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .gpath, .ghead { fill: none; stroke: var(--lime); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .gpath { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.4s .5s ease forwards; }
+  .ghead { opacity: 0; animation: fade .3s 1.8s forwards; }
+  .gline circle { fill: var(--ink); stroke: var(--lime); stroke-width: 3; vector-effect: non-scaling-stroke; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes fade { to { opacity: 1; } }
+  .pill { position: absolute; top: 0; left: 44%; background: var(--lime); color: var(--ink); font: 700 13px/1 var(--f-body); padding: 10px 16px; border-radius: 100px; white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) { .bar, .gpath, .ghead { animation: none; stroke-dashoffset: 0; opacity: 1; } }
+
+  @media (max-width: 900px) {
+    .hero-in { grid-template-columns: 1fr; }
+    .growth { order: 2; }
+    .hero-txt { display: contents; }
+    .hero-txt > .label { order: 0; } .hero-txt > h1 { order: 1; } .hero-txt > .lead { display: none; }
+    .hero-btns { order: 3; } .hero-btns .btn { width: 100%; } .hero-link { display: none; }
+    .hero-tags { order: 4; }
+    .pill { left: 0; font-size: 11px; padding: 8px 12px; }
+    .bar { border-radius: 12px 12px 3px 3px; }
+    .bar-lbl { bottom: 8px; left: 10%; }
+    .bar-n { display: none; }
+  }
+</style>

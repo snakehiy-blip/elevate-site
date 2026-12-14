@@ -1,0 +1,5 @@
+---
+import Privacy from '../../views/Privacy.astro';
+export const getStaticPaths = () => [{ params: { lang: 'en' } }, { params: { lang: 'ru' } }];
+---
+<Privacy lang={Astro.params.lang} />

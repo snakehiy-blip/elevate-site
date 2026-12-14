@@ -1,0 +1,6 @@
+---
+import Post from '../../../views/Post.astro';
+import { postPaths } from '../../../lib/postPaths.js';
+export const getStaticPaths = () => postPaths(['en', 'ru']);
+---
+<Post {...Astro.props} />

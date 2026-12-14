@@ -1,0 +1,37 @@
+---
+import { T, path } from '../content/i18n.js';
+import { logo } from '../lib/icons.js';
+const { lang } = Astro.props;
+const t = T[lang].footer;
+---
+<footer class="ftr dark">
+  <div class="wrap">
+    <div class="ftr-top">
+      <div>
+        <div class="ftr-brand"><span set:html={logo('#f4f3ee', 56)} /><span>ELEVATE</span></div>
+        <p class="muted">{t.tagline}</p>
+      </div>
+      <div class="ftr-links">
+        <a href="https://instagram.com/" rel="noopener" target="_blank">Instagram</a>
+        <a href="https://linkedin.com/" rel="noopener" target="_blank">LinkedIn</a>
+        <a href="mailto:hello@elevate.md">E-mail</a>
+      </div>
+    </div>
+    <div class="ftr-bot">
+      <span>{t.rights}</span>
+      <a href={path(lang, 'privacy')}>{t.privacy}</a>
+      <span class="made">{t.made}</span>
+    </div>
+  </div>
+</footer>
+<style>
+  .ftr { padding: 72px 0 36px; }
+  .ftr-top { display: flex; justify-content: space-between; gap: 32px; flex-wrap: wrap; padding-bottom: 48px; border-bottom: 1px solid var(--line-l); }
+  .ftr-brand { display: flex; align-items: center; gap: 14px; font: 700 clamp(44px, 6vw, 72px)/1 var(--f-head); letter-spacing: -0.04em; margin-bottom: 14px; }
+  .ftr-links { display: flex; gap: 28px; align-items: center; }
+  .ftr-links a { text-decoration: none; font-weight: 500; }
+  .ftr-links a:hover { color: var(--lime); }
+  .ftr-bot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 24px; font: 700 11px/1.4 var(--f-body); letter-spacing: .06em; }
+  .ftr-bot a { text-decoration: none; opacity: .7; }
+  .made { color: var(--lime); }
+</style>
